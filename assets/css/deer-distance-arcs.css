@@ -1,0 +1,43 @@
+/* Decorative arcs for the DEERTransformer header. */
+.distance-arcs {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --arc-radius: clamp(640px, 81vw, 1380px);
+  --arc-center-x: 103%;
+  --arc-center-y: 113%;
+  background-image: radial-gradient(
+    circle var(--arc-radius) at var(--arc-center-x) var(--arc-center-y),
+    transparent 42%,
+    rgb(249 145 120 / .07) 48%,
+    rgb(249 145 120 / .64) 53%,
+    rgb(249 145 120 / .25) 56%,
+    transparent 61%,
+    rgb(249 145 120 / .10) 64%,
+    rgb(249 145 120 / .47) 69%,
+    rgb(249 145 120 / .09) 74%,
+    transparent 80%
+  );
+  mask-image: linear-gradient(100deg, transparent 34%, #000 78%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .distance-arcs {
+    animation: distance-arcs-enter 2.2s cubic-bezier(.2, .7, .25, 1) both;
+  }
+}
+
+@keyframes distance-arcs-enter {
+  from { opacity: 0; filter: blur(16px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@media (max-width: 760px) {
+  .distance-arcs {
+    --arc-radius: clamp(385px, 117vw, 715px);
+    --arc-center-x: 105%;
+    --arc-center-y: 111%;
+    mask-image: linear-gradient(142deg, transparent 39%, #000 83%);
+  }
+}

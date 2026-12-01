@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Yingxiang Ma">
+  <meta name="description" content="Inferring molecular distance distributions with transformers: benchmark results for estimates of spin-label distance distributions from DEER spectroscopy.">
+  <title>Inferring Molecular Distance Distributions with Transformers · Yingxiang Ma</title>
+  <style>
+    :root { color-scheme:light; --ink:#181818; --muted:#666660; --paper:#f7f7f5; --line:#e4e4df; --dt:#c0392b; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:98px; }
+    body { margin:0; color:var(--ink); background:#fff; font-family:Arial,Helvetica,sans-serif; font-size:18px; line-height:1.65; -webkit-font-smoothing:antialiased; }
+    button,a { -webkit-tap-highlight-color:transparent; }
+    a { color:inherit; text-underline-offset:4px; text-decoration-thickness:1px; }
+    a:hover { text-decoration-color:#999; }
+    button { font:inherit; }
+    :focus-visible { outline:2px solid #1673aa; outline-offset:5px; }
+    .skip { position:fixed; left:20px; top:-100px; padding:10px 20px; background:#fff; z-index:30; }
+    .skip:focus { top:12px; }
+    .site-header { height:72px; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:0 36px; position:sticky; top:0; z-index:20; background:#fff; }
+    .brand { font-size:19px; font-weight:600; letter-spacing:-.65px; text-decoration:none; white-space:nowrap; }
+    .site-nav { display:flex; align-items:center; gap:30px; font-size:14px; }
+    .site-nav a { text-decoration:none; }
+    .site-nav a:hover { text-decoration:underline; }
+    .hero {
+      min-height:600px; overflow:hidden; position:relative; display:flex; justify-content:center; align-items:center;
+      padding:70px clamp(24px, 6vw, 96px); color:white; isolation:isolate;
+      background:radial-gradient(ellipse at 95% 86%, #271b25, #121d2b 44%, #08131f 76%);
+    }
+    .hero-frame { width:100%; max-width:1180px; }
+    .hero-copy h1 { font-size:clamp(2.15rem, 4.45vw, 4.45rem); text-wrap:balance; }
+    .hero-copy .hero-subtitle { max-width:33ch; }
+    h1 { margin:0; max-width:1050px; font-size:clamp(2rem,5.4vw,4.75rem); line-height:1.06; font-weight:400; letter-spacing:-.055em; }
+    h1 span { display:block; }
+    .hero-subtitle { max-width:550px; margin:28px 0 0; color:#d3dbe2; font-size:18px; line-height:1.55; }
+    .pill-link { display:inline-flex; align-items:center; justify-content:center; gap:18px; padding:11px 21px; border-radius:40px; text-decoration:none; font-size:14px; line-height:1.4; background:var(--ink); color:#fff; transition:background .15s; }
+    .pill-link:hover { background:#414141; }
+    main { padding-bottom:100px; }
+    .prose,.wide { max-width:1040px; margin-left:auto; margin-right:auto; }
+    .prose { padding-left:34px; padding-right:34px; font-size:19px; }
+    .section { margin-top:120px; }
+    .intro { margin-top:80px; }
+    .meta { color:var(--muted); font-size:13px; line-height:1.7; }
+    .intro .meta { margin:0 0 34px; display:flex; flex-wrap:wrap; gap:0 16px; }
+    p { margin:0 0 22px; }
+    .lead { font-size:22px; line-height:1.55; letter-spacing:-.025em; }
+    h2 { font-size:34px; line-height:1.18; font-weight:400; letter-spacing:-.045em; margin:0 0 25px; }
+    h3 { font-size:20px; line-height:1.35; letter-spacing:-.025em; font-weight:400; margin:0 0 12px; }
+    .section-label { margin:0 0 18px; font-size:13px; color:var(--muted); }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); margin-top:56px; margin-bottom:0; padding:30px 34px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); gap:40px; }
+    .stats dt { font-size:42px; line-height:1.15; letter-spacing:-.045em; margin-bottom:9px; }
+    .stats dd { margin:0; font-size:14px; line-height:1.5; color:var(--muted); max-width:230px; }
+    figure { margin:40px 0 0; }
+    .figure-surface { background:var(--paper); border-radius:12px; padding:30px 34px 24px; }
+    .figure-top { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:22px; }
+    .figure-title { margin:0; font-size:16px; font-weight:400; letter-spacing:-.02em; }
+    .figure-hint { color:var(--muted); font-size:12px; margin:0; }
+    .tab-controls { display:none; gap:4px; align-items:center; flex-wrap:wrap; }
+    .is-enhanced .tab-controls { display:flex; }
+    .tab-controls button { color:#62625e; border:0; background:transparent; border-radius:30px; padding:10px 17px; cursor:pointer; font-size:14px; line-height:1.35; min-height:40px; }
+    .tab-controls button:hover { background:#e8e8e3; color:var(--ink); }
+    .tab-controls button[aria-selected="true"] { background:var(--ink); color:#fff; }
+    [hidden] { display:none !important; }
+    .benchmark-bars { list-style:none; padding:0; margin:0; }
+    .benchmark-bars li, .benchmark-scale {
+      display:grid; grid-template-columns:minmax(8rem, 13rem) minmax(0, 1fr) 3.9rem; gap:14px; align-items:center;
+      font-size:.875rem; line-height:1.4; font-variant-numeric:tabular-nums;
+    }
+    .benchmark-bars li { min-height:37px; }
+    .benchmark-track {
+      display:block; height:16px; border-radius:3px; overflow:hidden; background:#e9eae6;
+    }
+    .benchmark-bar { display:block; height:100%; width:var(--length); background:#2e739e; }
+    .benchmark-bar.preferred { background:#b84030; }
+    .benchmark-value { text-align:right; }
+    .benchmark-scale { color:var(--muted); margin-top:5px; }
+    .benchmark-scale > span { grid-column:2; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); white-space:nowrap; }
+    .benchmark-scale > span > span:first-child { justify-self:start; transform:translateX(-50%); }
+    .benchmark-scale > span > span:nth-child(2) { justify-self:center; }
+    .benchmark-scale > span > span:last-child { justify-self:end; transform:translateX(50%); }
+    @media(max-width:600px) {
+      .benchmark-bars li, .benchmark-scale { grid-template-columns:6.7rem minmax(0, 1fr) 3.2rem; gap:8px; font-size:.8125rem; }
+      .benchmark-scale > span { font-size:.6875rem; }
+    }
+    .panel-meta { font-size:12px; color:var(--muted); margin:12px 0 0; }
+    .no-js-title { font-size:18px; }
+    .is-enhanced .no-js-title { display:none; }
+    figcaption { color:var(--muted); font-size:13px; line-height:1.65; margin:20px 34px 0; }
+    figcaption strong { font-weight:400; color:#262626; }
+    .benchmark-values { margin:22px 34px 0; }
+    .benchmark-values h3 { font-size:14px; margin:0 0 8px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; margin:8px 0 22px; }
+    caption { text-align:left; color:var(--muted); font-size:12px; padding-bottom:9px; }
+    th,td { padding:12px 10px; text-align:right; border-bottom:1px solid var(--line); }
+    th:first-child { text-align:left; padding-left:0; }
+    th { font-weight:400; }
+    thead { color:var(--muted); }
+    .dt-row th { color:var(--dt); }
+    .closing { margin-top:74px; }
+    footer { margin:0 36px; padding:28px 0 36px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:20px; font-size:13px; }
+    footer p { margin:0; color:var(--muted); }
+    footer a { text-decoration:none; }
+    @media(min-width:1600px) { .hero { min-height:720px; } }
+    @media(max-width:1120px) { .prose,.wide { margin-left:40px; margin-right:40px; } }
+    @media(max-width:760px) {
+      html { scroll-padding-top:84px; }
+      body { font-size:17px; }
+      .site-header { height:64px; padding:0 22px; gap:14px; }
+      .brand { font-size:17px; }
+      .site-nav { gap:18px; font-size:13px; }
+      .hero { min-height:490px; align-items:flex-start; padding:65px 24px 128px; }
+      .hero-copy h1 { font-size:clamp(1.95rem, 7.5vw, 3.1rem); }
+      h1 { font-size:clamp(2rem,7.3vw,3.4rem); }
+      .hero-subtitle { font-size:16px; max-width:410px; }
+      .hero-subtitle br { display:none; }
+      .prose,.wide { margin-left:24px; margin-right:24px; }
+      .prose { padding-left:0; padding-right:0; font-size:17px; }
+      .section { margin-top:84px; }
+      .intro { margin-top:56px; }
+      .intro .meta { margin-bottom:28px; font-size:12px; }
+      .lead { font-size:20px; }
+      h2 { font-size:29px; margin-bottom:22px; }
+      .stats { gap:20px; margin-top:40px; padding:25px 0; }
+      .stats dt { font-size:32px; }
+      .stats dd { font-size:12px; }
+      .figure-surface { padding:24px 18px 22px; }
+      .figure-top { align-items:flex-start; flex-direction:column; gap:15px; }
+      .tab-controls { gap:4px; }
+      .tab-controls button { font-size:13px; padding:10px 15px; }
+      figcaption { font-size:12px; margin-left:0; margin-right:0; }
+      .benchmark-values { margin-left:0; margin-right:0; }
+      main { padding-bottom:70px; }
+      footer { margin:0 24px; align-items:flex-start; font-size:12px; }
+    }
+    @media(max-width:400px) {
+      .site-header { padding:0 18px; }
+      .site-nav { gap:14px; }
+      .hero { padding-inline:20px; }
+      h1 { font-size:32px; }
+      .prose,.wide { margin-left:20px; margin-right:20px; }
+      .stats { grid-template-columns:1fr; gap:22px; }
+      .stats div { display:grid; grid-template-columns:110px 1fr; gap:20px; align-items:center; }
+      .stats dt { margin-bottom:0; }
+      .stats dd { max-width:none; font-size:13px; }
+      .figure-surface { padding:22px 12px; }
+      th,td { font-size:12px; padding:11px 5px; }
+    }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    .trace-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .trace-toolbar h3 { margin:0 auto 0 0; font-size:16px; }
+    .trace-toggle {
+      font-size:12px; line-height:1.4; padding:8px 12px; color:var(--ink); background:white; border:1px solid var(--line);
+      border-radius:20px; cursor:pointer;
+    }
+    .trace-toggle:hover,.trace-card:hover { border-color:var(--ink); }
+    .trace-toggle[aria-pressed="true"] { color:white; background:var(--ink); border-color:var(--ink); }
+    .trace-cases { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:17px 0 26px; }
+    .trace-card {
+      min-width:0; text-align:left; font-size:13px; line-height:1.35; padding:10px 13px; color:var(--ink); background:transparent;
+      border:1px solid #d9dad4; border-radius:8px; cursor:pointer;
+    }
+    .trace-card img { display:block; width:100%; height:31px; object-fit:contain; margin-bottom:5px; }
+    .trace-card[aria-pressed="true"] { background:white; border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+    .trace-view-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:0 0 13px; }
+    .trace-view-heading h3 { margin:0; }
+    .trace-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .trace-chart { min-width:0; background:white; border:1px solid var(--line); border-radius:8px; padding:13px 12px 10px; }
+    .trace-chart h4 { font-size:14px; font-weight:400; margin:0 0 7px; }
+    .trace-chart .trace-image { display:block; width:100%; height:auto; }
+    .trace-curves { position:relative; aspect-ratio:8/5; }
+    .trace-layer {
+      position:absolute; inset:0; background-image:var(--curve-image); background-repeat:no-repeat;
+      background-size:100% 500%; background-position:0 var(--layer-offset,0%);
+    }
+    .trace-layer[data-layer="gt"] { --layer-offset:25%; }
+    .trace-layer[data-layer="dt"] { --layer-offset:50%; }
+    .trace-layer[data-layer="gauss"] { --layer-offset:75%; }
+    .trace-layer[data-layer="deernet"] { --layer-offset:100%; }
+    .trace-legend { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; color:var(--muted); font-size:12px; margin:8px 0 0; }
+    .trace-key { display:inline-block; width:16px; border-top:2px solid var(--curve-color,#303438); vertical-align:middle; margin-right:6px; }
+    .trace-key.gt { border-top-style:dashed; }
+    .trace-key.dt { --curve-color:#b84030; }
+    .trace-key.gauss { --curve-color:#2e739e; }
+    .trace-key.deernet { --curve-color:#844493; }
+    .trace-key.imag { --curve-color:#7d8994; }
+    .trace-series { font:inherit; color:inherit; background:none; padding:4px 0; border:0; cursor:pointer; text-align:left; }
+    .trace-series:disabled { cursor:default; }
+    .trace-series[aria-pressed="false"] { opacity:.52; text-decoration:line-through; }
+    .trace-scores { margin:15px 0 0; }
+    .trace-scores th,.trace-scores td { text-align:left; padding-left:0; }
+    @media(max-width:760px) {
+      .trace-cases { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .trace-pair { grid-template-columns:1fr; }
+      .trace-card { padding:8px 9px; }
+    }
+    @media(prefers-reduced-motion:reduce) { #trace-replay { display:none; } }
+    @media print {
+      .site-header,.skip,.pill-link,.tab-controls,.trace-toolbar,.trace-cases,#trace-replay,#trace-range { display:none !important; }
+      .hero { min-height:0; padding:40px 20px; background:white; color:black; }
+      .hero-subtitle { color:#555; }
+      .distance-arcs { display:none; }
+      h1 { font-size:36px; }
+      body { font-size:11pt; }
+      .prose,.wide { max-width:none; margin-left:0; margin-right:0; padding-left:0; padding-right:0; }
+      .prose { font-size:11pt; }
+      .section,.intro { margin-top:35px; }
+      [role="tabpanel"][hidden] { display:block !important; margin-top:30px; }
+      .is-enhanced .no-js-title { display:block; }
+      .figure-surface,figure { break-inside:avoid; }
+      h2,h3 { break-after:avoid; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/css/deer-distance-arcs.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">Yingxiang Ma</a>
+    <nav class="site-nav" aria-label="Research overview">
+      <a href="#results">Results</a>
+      <a href="#examples">Trace demo</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero">
+      <div class="distance-arcs" aria-hidden="true"></div>
+      <div class="hero-frame">
+        <div class="hero-copy">
+          <h1><span>Inferring Molecular</span> <span>Distance Distributions</span> <span>with Transformers</span></h1>
+          <p class="hero-subtitle">Recovering spin-label distance distributions from DEER spectroscopy.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="intro prose">
+      <p class="meta"><span>November 2026</span><span>Research overview</span></p>
+      <p class="lead">The distance between two sites on a protein is not always a single number. Recovering a distribution of distances can reveal the conformations it occupies.</p>
+      <p>Double electron–electron resonance (DEER) spectroscopy measures interactions between spin labels attached to a protein. Turning those signals into a distribution of distances is an inverse problem: different distributions can explain similar measurements, especially when the data are noisy.</p>
+      <p>I developed DEERTransformer to estimate spin-label distance distributions from DEER traces.</p>
+    </div>
+    <dl class="stats wide" aria-label="Project at a glance">
+      <div><dt>1,353</dt><dd>simulated traces per<br>noise condition</dd></div>
+      <div><dt>0.0860</dt><dd>mean EMD (Å)<br>at low noise</dd></div>
+      <div><dt>0.2370</dt><dd>mean EMD (Å)<br>at high noise</dd></div>
+    </dl>
+
+    <section class="section" id="results" aria-labelledby="results-heading">
+      <div class="prose">
+        <p class="section-label">01 / Reconstruction accuracy</p>
+        <h2 id="results-heading">Distance recovery across noise levels</h2>
+        <p>DEERTransformer achieved a lower mean earth mover’s distance (EMD) than Gaussian fitting under both simulated noise conditions. Both benchmarks were also used during development.</p>
+        <p>EMD describes how far probability mass must move to match the reference distribution. It is reported in ångströms.</p>
+      </div>
+      <div class="wide">
+        <figure aria-labelledby="benchmark-caption">
+          <div class="figure-surface tab-set">
+            <div class="figure-top">
+              <div><h3 class="figure-title">Distance reconstruction error</h3><p class="figure-hint">Mean EMD (Å) · Lower is better</p></div>
+              <div class="tab-controls" role="tablist" aria-label="Benchmark noise condition">
+                <button id="tab-low" type="button" role="tab" aria-controls="panel-low" aria-selected="true">Low noise</button>
+                <button id="tab-high" type="button" role="tab" aria-controls="panel-high" aria-selected="false" tabindex="-1">High noise</button>
+              </div>
+            </div>
+            <div id="panel-low" role="tabpanel" aria-labelledby="tab-low" tabindex="0">
+              <h3 class="no-js-title">Low noise</h3>
+              <ul class="benchmark-bars" aria-label="Low-noise mean EMD in ångströms">
+                <li><span>DEERTransformer</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar preferred" style="--length:86.0000%"></span></span><span class="benchmark-value">0.0860</span></li>
+                <li><span>Gaussian fitting</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar" style="--length:91.5000%"></span></span><span class="benchmark-value">0.0915</span></li>
+              </ul>
+              <div class="benchmark-scale" aria-hidden="true"><span><span>0</span><span>0.05</span><span>0.10</span></span></div>
+              <p class="panel-meta">Low-noise benchmark · 1,353 traces</p>
+            </div>
+            <div id="panel-high" role="tabpanel" aria-labelledby="tab-high" tabindex="0">
+              <h3 class="no-js-title">High noise</h3>
+              <ul class="benchmark-bars" aria-label="High-noise mean EMD in ångströms">
+                <li><span>DEERTransformer</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar preferred" style="--length:79.000000%"></span></span><span class="benchmark-value">0.2370</span></li>
+                <li><span>Gaussian fitting</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar" style="--length:89.066667%"></span></span><span class="benchmark-value">0.2672</span></li>
+              </ul>
+              <div class="benchmark-scale" aria-hidden="true"><span><span>0</span><span>0.15</span><span>0.30</span></span></div>
+              <p class="panel-meta">High-noise benchmark · 1,353 traces</p>
+            </div>
+          </div>
+          <figcaption id="benchmark-caption"><strong>Reconstruction accuracy across noise conditions.</strong> The EMD axis spans 0–0.10 Å at low noise and 0–0.30 Å at high noise.</figcaption>
+        </figure>
+        <section class="benchmark-values" aria-labelledby="benchmark-values-heading">
+          <h3 id="benchmark-values-heading">Numerical comparison</h3>
+          <table>
+            <caption>Mean EMD (Å), 1,353 traces per condition</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Low noise</th><th scope="col">High noise</th></tr></thead>
+            <tbody>
+              <tr class="dt-row"><th scope="row">DEERTransformer</th><td>0.0860</td><td>0.2370</td></tr>
+              <tr><th scope="row">Gaussian fitting</th><td>0.0915</td><td>0.2672</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+
+
+    <section class="section" id="examples" aria-labelledby="examples-heading">
+      <div class="prose">
+        <p class="section-label">02 / Reconstruction examples</p>
+        <h2 id="examples-heading">Explore simulated DEER traces</h2>
+        <p>Choose a distance profile and noise level to see the simulated trace and compare reconstructed distributions with the reference.</p>
+      </div>
+      <div class="wide" id="trace-demo">
+        <figure aria-labelledby="trace-caption">
+          <div class="figure-surface">
+            <div class="trace-toolbar" id="trace-toolbar" hidden>
+              <h3>Choose a distance profile</h3>
+              <div role="group" aria-label="Example noise level">
+                <button type="button" class="trace-toggle" data-trace-noise="low" aria-pressed="false" aria-controls="trace-view">Low noise</button>
+                <button type="button" class="trace-toggle" data-trace-noise="high" aria-pressed="true" aria-controls="trace-view">High noise</button>
+              </div>
+            </div>
+            <div class="trace-cases" id="trace-cases" role="group" aria-label="Simulated distance profiles" hidden>
+              <button class="trace-card" type="button" data-case="one-peak" data-title="Narrow single peak" data-low="0.029 0.039 0.197" data-high="0.060 0.086 0.128" aria-pressed="true" aria-controls="trace-view"><img src="assets/images/deer-trace-demo/one-peak-thumb.png" alt="" width="209" height="38">One peak</button>
+              <button class="trace-card" type="button" data-case="close-peaks" data-title="Closely spaced peaks" data-low="0.016 0.039 0.193" data-high="0.173 0.166 0.315" aria-pressed="false" aria-controls="trace-view"><img src="assets/images/deer-trace-demo/close-peaks-thumb.png" alt="" width="209" height="38">Close peaks</button>
+              <button class="trace-card" type="button" data-case="separated-peaks" data-title="Well-separated peaks" data-low="0.056 0.111 0.203" data-high="0.175 0.240 0.271" aria-pressed="false" aria-controls="trace-view"><img src="assets/images/deer-trace-demo/separated-peaks-thumb.png" alt="" width="209" height="38">Separated peaks</button>
+              <button class="trace-card" type="button" data-case="unequal-peaks" data-title="Peaks with unequal amplitudes" data-low="0.302 0.287 0.946" data-high="1.198 1.594 2.439" aria-pressed="false" aria-controls="trace-view"><img src="assets/images/deer-trace-demo/unequal-peaks-thumb.png" alt="" width="209" height="38">Unequal peaks</button>
+              <button class="trace-card" type="button" data-case="three-peaks" data-title="Three distance populations" data-low="0.216 0.078 0.444" data-high="0.526 0.476 0.518" aria-pressed="false" aria-controls="trace-view"><img src="assets/images/deer-trace-demo/three-peaks-thumb.png" alt="" width="209" height="38">Three peaks</button>
+              <button class="trace-card" type="button" data-case="long-distance" data-title="A long-distance population" data-low="0.330 0.247 0.949" data-high="0.787 2.081 1.539" aria-pressed="false" aria-controls="trace-view"><img src="assets/images/deer-trace-demo/long-distance-thumb.png" alt="" width="209" height="38">Long-distance peak</button>
+              <button class="trace-card" type="button" data-case="weak-population" data-title="A small population beside a dominant peak" data-low="0.098 0.130 0.251" data-high="0.308 0.293 1.615" aria-pressed="false" aria-controls="trace-view"><img src="assets/images/deer-trace-demo/weak-population-thumb.png" alt="" width="209" height="38">Weak population</button>
+              <button class="trace-card" type="button" data-case="overlapping-peaks" data-title="Two close distance populations" data-low="0.159 0.088 0.422" data-high="0.400 0.475 0.663" aria-pressed="false" aria-controls="trace-view"><img src="assets/images/deer-trace-demo/overlapping-peaks-thumb.png" alt="" width="209" height="38">Overlapping peaks</button>
+              <button class="trace-card" type="button" data-case="middle-peak" data-title="Three populations with a small middle peak" data-low="0.036 0.026 0.188" data-high="0.217 0.137 0.398" aria-pressed="false" aria-controls="trace-view"><img src="assets/images/deer-trace-demo/middle-peak-thumb.png" alt="" width="209" height="38">Middle peak</button>
+            </div>
+            <p class="sr-only" id="trace-status" role="status"></p>
+            <div id="trace-view" aria-labelledby="trace-title">
+              <div class="trace-view-heading">
+                <h3 id="trace-title">Narrow single peak · High noise</h3>
+                <button id="trace-replay" type="button" class="trace-toggle" aria-controls="trace-view" hidden>Replay reveal</button>
+              </div>
+              <div class="trace-pair">
+                <div class="trace-chart">
+                  <h4>Simulated DEER trace</h4>
+                  <img class="trace-image" id="trace-image" src="assets/images/deer-trace-demo/one-peak-high-trace.png" alt="Real and imaginary parts of the high-noise simulated trace for the single-peak example." width="672" height="420" loading="lazy">
+                  <div class="trace-legend"><span><i class="trace-key" aria-hidden="true"></i>Real</span><span><i class="trace-key imag" aria-hidden="true"></i>Imaginary</span></div>
+                </div>
+                <div class="trace-chart">
+                  <h4>Distance distributions</h4>
+                  <div class="trace-curves" id="trace-curves" role="img" aria-label="Reference and recovered distance distributions for the high-noise single-peak example." style="--curve-image:url('assets/images/deer-trace-demo/one-peak-high-peaks.png')">
+                    <div class="trace-layer" aria-hidden="true"></div>
+                    <div class="trace-layer" data-layer="gt" aria-hidden="true"></div>
+                    <div class="trace-layer" data-layer="dt" aria-hidden="true"></div>
+                    <div class="trace-layer" data-layer="gauss" aria-hidden="true"></div>
+                    <div class="trace-layer" data-layer="deernet" aria-hidden="true"></div>
+                  </div>
+                  <div class="trace-legend" role="group" aria-label="Show or hide distance curves">
+                    <button class="trace-series" type="button" data-curve="gt" aria-pressed="true" aria-controls="trace-curves" disabled><i class="trace-key gt" aria-hidden="true"></i>Reference</button>
+                    <button class="trace-series" type="button" data-curve="dt" aria-pressed="true" aria-controls="trace-curves" disabled><i class="trace-key dt" aria-hidden="true"></i>DEERTransformer</button>
+                    <button class="trace-series" type="button" data-curve="gauss" aria-pressed="true" aria-controls="trace-curves" disabled><i class="trace-key gauss" aria-hidden="true"></i>Gaussian fitting</button>
+                    <button class="trace-series" type="button" data-curve="deernet" aria-pressed="true" aria-controls="trace-curves" disabled><i class="trace-key deernet" aria-hidden="true"></i>DEERNet</button>
+                  </div>
+                </div>
+              </div>
+              <div class="trace-legend">
+                <button class="trace-toggle" type="button" id="trace-range" aria-pressed="false" aria-controls="trace-curves" hidden>Full distance range</button>
+              </div>
+              <table class="trace-scores">
+                <caption>Case EMD (Å)</caption>
+                <thead><tr><th scope="col">DEERTransformer</th><th scope="col">Gaussian fitting</th><th scope="col">DEERNet</th></tr></thead>
+                <tbody><tr><td>0.060</td><td>0.086</td><td>0.128</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <figcaption id="trace-caption">Nine selected simulated examples. Each example uses the same axes at both noise levels.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="closing prose">
+      <a class="pill-link" href="index.html">Back</a>
+    </div>
+  </main>
+  <footer><a href="index.html">Yingxiang Ma</a><p>Molecular distance inference · Research overview</p><a href="#main">Back to top ↑</a></footer>
+  <script>
+    // Keep every result available without JavaScript; enhance with accessible tabs.
+    document.querySelectorAll('.tab-set').forEach(group => {
+      const tabs = [...group.querySelectorAll('[role="tab"]')].filter(tab => tab.closest('.tab-set') === group);
+      const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+      function activate(index, focus = false) {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          panels[i].hidden = i !== index;
+        });
+        if (focus) tabs[index].focus();
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activate(index));
+        tab.addEventListener('keydown', event => {
+          let next;
+          if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+          if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+          if (event.key === 'Home') next = 0;
+          if (event.key === 'End') next = tabs.length - 1;
+          if (next !== undefined) { event.preventDefault(); activate(next, true); }
+        });
+      });
+      const linkedIndex = panels.findIndex(panel => '#' + panel.id === location.hash);
+      activate(linkedIndex < 0 ? 0 : linkedIndex);
+    });
+    document.documentElement.classList.add('is-enhanced');
+  </script>
+  <script src="assets/js/deer-trace-demo.js" defer></script>
+</body>
+</html>

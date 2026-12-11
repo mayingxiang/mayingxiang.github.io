@@ -8,8 +8,11 @@
   <meta name="description" content="How well can a protein structure predict DEER spin-label distances? Explore Rosetta ensembles and the comparison with chiLife across three proteins.">
   <title>Modeling Spin-Label Ensembles from Protein Structure · Yingxiang Ma</title>
   <link rel="stylesheet" href="assets/css/deersimulation.css">
+  <link rel="stylesheet" href="assets/css/deersim-hero.css?v=11">
   <script src="assets/js/deersimulation-data.js" defer></script>
   <script src="assets/js/deersimulation.js" defer></script>
+  <script src="assets/js/deersim-hero-data.js?v=2" defer></script>
+  <script src="assets/js/deersim-hero.js?v=21" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -24,18 +27,16 @@
 
   <main id="main">
     <section class="hero" aria-labelledby="page-title">
-      <div class="hero-inner">
+      <canvas id="backbone" class="hero-canvas" role="img" aria-label="T4 lysozyme backbone segments around residues 61 and 128, each with an ensemble of R1 spin-label conformers; orange dots mark the nitroxide electrons and dotted lines connect them"></canvas>
+      <div class="hero-inner is-centred">
         <div class="hero-copy">
           <h1 id="page-title">Modeling spin-label ensembles from protein structure</h1>
           <p>Comparing structure-based predictions with distances inferred from DEER traces.</p>
         </div>
-        <div class="structure">
-          <canvas id="backbone" role="img" aria-label="T4 lysozyme alpha-carbon backbone with residues 61 and 128 highlighted"></canvas>
-          <div class="structure-caption">
-            <span>T4 lysozyme · 2LZM · Cα trace</span>
-            <button type="button" id="motion-toggle" hidden>Pause rotation</button>
-          </div>
-        </div>
+      </div>
+      <div class="structure-caption">
+        <span>T4 lysozyme · 2LZM · R1 at 61 and 128 · one Rosetta model per site, other conformers illustrative</span>
+        <button type="button" id="motion-toggle" hidden>Pause animation</button>
       </div>
     </section>
 

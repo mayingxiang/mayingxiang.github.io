@@ -1,0 +1,51 @@
+/* DEERTransformer header: centred cartoon title, two spin labels dancing in a field that fills the header. */
+.spin-dance {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+.hero-frame.is-centred { display: flex; justify-content: center; text-align: center; }
+
+/* White header; the orange ~ field marks are drawn by deer-hero.js. */
+.hero {
+  color: #152033;
+  background: #ffffff;
+}
+.hero-frame.is-centred .hero-copy h1 {
+  margin-inline: auto;
+  font-family: 'Varela Round', 'Arial Rounded MT Bold', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.6vw, 4.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.hero-frame.is-centred .hero-subtitle {
+  margin-left: auto;
+  margin-right: auto;
+  font-family: 'Varela Round', 'Arial Rounded MT Bold', Arial, sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  color: #3a4456;
+}
+
+/* Room above and below the title for the spin labels. */
+@media (min-width: 761px) {
+  .hero { min-height: 660px; padding-top: 90px; padding-bottom: 90px; }
+}
+@media (min-width: 1600px) {
+  .hero { min-height: 760px; }
+}
+
+@media (max-width: 760px) {
+  .hero { min-height: 640px; align-items: center; padding: 190px 22px 190px; }
+  .hero-frame.is-centred .hero-copy h1 { font-size: clamp(1.9rem, 8.4vw, 3rem); }
+  .hero-frame.is-centred .hero-subtitle { font-size: 16px; }
+}
+
+@media print {
+  .spin-dance { display: none; }
+}

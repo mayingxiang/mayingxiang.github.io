@@ -8,7 +8,7 @@
   <meta name="description" content="Inferring molecular distance distributions with transformers: benchmark results for estimates of spin-label distance distributions from DEER spectroscopy.">
   <title>Inferring Molecular Distance Distributions with Transformers · Yingxiang Ma</title>
   <style>
-    :root { color-scheme:light; --ink:#181818; --muted:#666660; --paper:#f7f7f5; --line:#e4e4df; --dt:#c0392b; }
+    :root { color-scheme:light; --ink:#181818; --muted:#666660; --paper:#f7f7f5; --line:#e4e4df; --dt:#c2410c; }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; scroll-padding-top:98px; }
     body { margin:0; color:var(--ink); background:#fff; font-family:Arial,Helvetica,sans-serif; font-size:18px; line-height:1.65; -webkit-font-smoothing:antialiased; }
@@ -73,7 +73,8 @@
       display:block; height:16px; border-radius:3px; overflow:hidden; background:#e9eae6;
     }
     .benchmark-bar { display:block; height:100%; width:var(--length); background:#2e739e; }
-    .benchmark-bar.preferred { background:#b84030; }
+    .benchmark-bar.preferred { background:#e4692b; }
+    .benchmark-bar.deernet { background:#844493; }
     .benchmark-value { text-align:right; }
     .benchmark-scale { color:var(--muted); margin-top:5px; }
     .benchmark-scale > span { grid-column:2; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); white-space:nowrap; }
@@ -183,7 +184,7 @@
     .trace-legend { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; color:var(--muted); font-size:12px; margin:8px 0 0; }
     .trace-key { display:inline-block; width:16px; border-top:2px solid var(--curve-color,#303438); vertical-align:middle; margin-right:6px; }
     .trace-key.gt { border-top-style:dashed; }
-    .trace-key.dt { --curve-color:#b84030; }
+    .trace-key.dt { --curve-color:#e4692b; }
     .trace-key.gauss { --curve-color:#2e739e; }
     .trace-key.deernet { --curve-color:#844493; }
     .trace-key.imag { --curve-color:#7d8994; }
@@ -202,7 +203,6 @@
       .site-header,.skip,.pill-link,.tab-controls,.trace-toolbar,.trace-cases,#trace-replay,#trace-range { display:none !important; }
       .hero { min-height:0; padding:40px 20px; background:white; color:black; }
       .hero-subtitle { color:#555; }
-      .distance-arcs { display:none; }
       h1 { font-size:36px; }
       body { font-size:11pt; }
       .prose,.wide { max-width:none; margin-left:0; margin-right:0; padding-left:0; padding-right:0; }
@@ -214,7 +214,10 @@
       h2,h3 { break-after:avoid; }
     }
   </style>
-  <link rel="stylesheet" href="assets/css/deer-distance-arcs.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap">
+  <link rel="stylesheet" href="assets/css/deer-hero.css?v=11">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -227,8 +230,8 @@
   </header>
   <main id="main">
     <div class="hero">
-      <div class="distance-arcs" aria-hidden="true"></div>
-      <div class="hero-frame">
+      <svg id="spin-dance" class="spin-dance" role="img" aria-label="Cartoon of two nitroxide spin labels dancing in the magnetic field B0 around the title, their spins precessing. A pump pulse flips the spin of one label, and the other label, coupled to it across the distance r, reacts."></svg>
+      <div class="hero-frame is-centred">
         <div class="hero-copy">
           <h1><span>Inferring Molecular</span> <span>Distance Distributions</span> <span>with Transformers</span></h1>
           <p class="hero-subtitle">Recovering spin-label distance distributions from DEER spectroscopy.</p>
@@ -268,23 +271,25 @@
             <div id="panel-low" role="tabpanel" aria-labelledby="tab-low" tabindex="0">
               <h3 class="no-js-title">Low noise</h3>
               <ul class="benchmark-bars" aria-label="Low-noise mean EMD in ångströms">
-                <li><span>DEERTransformer</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar preferred" style="--length:86.0000%"></span></span><span class="benchmark-value">0.0860</span></li>
-                <li><span>Gaussian fitting</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar" style="--length:91.5000%"></span></span><span class="benchmark-value">0.0915</span></li>
+                <li><span>DEERTransformer</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar preferred" style="--length:28.666667%"></span></span><span class="benchmark-value">0.0860</span></li>
+                <li><span>Gaussian fitting</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar" style="--length:30.500000%"></span></span><span class="benchmark-value">0.0915</span></li>
+                <li><span>DEERNet</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar deernet" style="--length:94.000000%"></span></span><span class="benchmark-value">0.282</span></li>
               </ul>
-              <div class="benchmark-scale" aria-hidden="true"><span><span>0</span><span>0.05</span><span>0.10</span></span></div>
+              <div class="benchmark-scale" aria-hidden="true"><span><span>0</span><span>0.15</span><span>0.30</span></span></div>
               <p class="panel-meta">Low-noise benchmark · 1,353 traces</p>
             </div>
             <div id="panel-high" role="tabpanel" aria-labelledby="tab-high" tabindex="0">
               <h3 class="no-js-title">High noise</h3>
               <ul class="benchmark-bars" aria-label="High-noise mean EMD in ångströms">
-                <li><span>DEERTransformer</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar preferred" style="--length:79.000000%"></span></span><span class="benchmark-value">0.2370</span></li>
-                <li><span>Gaussian fitting</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar" style="--length:89.066667%"></span></span><span class="benchmark-value">0.2672</span></li>
+                <li><span>DEERTransformer</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar preferred" style="--length:47.400000%"></span></span><span class="benchmark-value">0.2370</span></li>
+                <li><span>Gaussian fitting</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar" style="--length:53.440000%"></span></span><span class="benchmark-value">0.2672</span></li>
+                <li><span>DEERNet</span><span class="benchmark-track" aria-hidden="true"><span class="benchmark-bar deernet" style="--length:95.400000%"></span></span><span class="benchmark-value">0.477</span></li>
               </ul>
-              <div class="benchmark-scale" aria-hidden="true"><span><span>0</span><span>0.15</span><span>0.30</span></span></div>
+              <div class="benchmark-scale" aria-hidden="true"><span><span>0</span><span>0.25</span><span>0.50</span></span></div>
               <p class="panel-meta">High-noise benchmark · 1,353 traces</p>
             </div>
           </div>
-          <figcaption id="benchmark-caption"><strong>Reconstruction accuracy across noise conditions.</strong> The EMD axis spans 0–0.10 Å at low noise and 0–0.30 Å at high noise.</figcaption>
+          <figcaption id="benchmark-caption"><strong>Reconstruction accuracy across noise conditions.</strong> The EMD axis spans 0–0.30 Å at low noise and 0–0.50 Å at high noise.</figcaption>
         </figure>
         <section class="benchmark-values" aria-labelledby="benchmark-values-heading">
           <h3 id="benchmark-values-heading">Numerical comparison</h3>
@@ -294,6 +299,7 @@
             <tbody>
               <tr class="dt-row"><th scope="row">DEERTransformer</th><td>0.0860</td><td>0.2370</td></tr>
               <tr><th scope="row">Gaussian fitting</th><td>0.0915</td><td>0.2672</td></tr>
+              <tr><th scope="row">DEERNet</th><td>0.282</td><td>0.477</td></tr>
             </tbody>
           </table>
         </section>
@@ -407,5 +413,6 @@
     document.documentElement.classList.add('is-enhanced');
   </script>
   <script src="assets/js/deer-trace-demo.js" defer></script>
+  <script src="assets/js/deer-hero.js?v=24" defer></script>
 </body>
 </html>

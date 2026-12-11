@@ -1,0 +1,28 @@
+/* Spin-label header: full-bleed canvas behind a centred title (drawn by deersim-hero.js). */
+/* White header, matching the DEERTransformer page (deer-hero.css). */
+.hero { position: relative; color: #152033; background: #ffffff; }
+.hero :focus-visible { outline-color: #1673aa; }
+#backbone.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
+.hero-inner.is-centred { display: flex; justify-content: center; align-items: center; text-align: center; min-height: 660px; padding-block: 90px; }
+.hero-inner.is-centred .hero-copy { max-width: min(46rem, 100%); }
+.hero-inner.is-centred h1 { font-size: clamp(2.2rem, 4.4vw, 4.25rem); }
+.hero-inner.is-centred .hero-copy p { margin-left: auto; margin-right: auto; max-width: 42ch; color: #3a4456; }
+.hero > .structure-caption { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 1; padding-inline: 20px; text-align: center; }
+/* Intro: the title is uncovered left to right as the dotted lines are drawn,
+   then the subtitle and caption fade in. Without JS nothing is hidden. */
+.hero-copy.is-revealing h1 {
+  --edge: calc(var(--reveal, 1) * 140%);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--edge) - 40%), transparent var(--edge));
+  mask-image: linear-gradient(90deg, #000 calc(var(--edge) - 40%), transparent var(--edge));
+}
+.hero-copy.is-revealing p { opacity: var(--sub, 1); transform: translateY(calc((1 - var(--sub, 1)) * 6px)); }
+.hero > .structure-caption { opacity: var(--cap, 1); color: #5d5d57; font-size: .8125rem; letter-spacing: .01em; }
+.hero > .structure-caption #motion-toggle { color: #3a4456; text-decoration-color: rgba(58, 68, 86, .4); }
+.hero > .structure-caption #motion-toggle:hover { color: #152033; text-decoration-color: #a43829; }
+@media (min-width: 1600px) { .hero-inner.is-centred { min-height: 740px; } }
+@media (max-width: 759.98px) {
+  .hero-inner.is-centred { min-height: 740px; padding-block: 170px 330px; }
+  .hero-inner.is-centred h1 { font-size: clamp(1.9rem, 8.4vw, 2.8rem); }
+  .hero > .structure-caption { font-size: .75rem; }
+}
+@media print { #backbone.hero-canvas { display: none; } }
